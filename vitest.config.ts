@@ -1,9 +1,20 @@
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
+const srcAlias = {
+  '@': path.resolve(__dirname, './src'),
+};
+
 export default defineConfig({
+  resolve: {
+    alias: srcAlias,
+  },
   test: {
     projects: [
       {
+        resolve: {
+          alias: srcAlias,
+        },
         test: {
           name: 'backend',
           environment: 'node',
@@ -17,6 +28,9 @@ export default defineConfig({
         },
       },
       {
+        resolve: {
+          alias: srcAlias,
+        },
         test: {
           name: 'frontend',
           environment: 'jsdom',
