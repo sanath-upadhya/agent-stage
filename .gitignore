@@ -1,0 +1,19 @@
+# Dependencies
+node_modules
+
+# Next.js build output
+.next
+out
+
+# Environment variables (keep .env.example committed)
+.env*
+!.env.example
+
+# Local SQLite databases
+data/*.db*
+
+# Logs
+*.log
+
+# TypeScript incremental build info
+tsconfig.tsbuildinfo

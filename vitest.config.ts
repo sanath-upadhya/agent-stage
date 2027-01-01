@@ -8,7 +8,9 @@ export default defineConfig({
           name: 'backend',
           environment: 'node',
           include: [
+            'src/db/**/*.test.ts',
             'src/engine/**/*.test.ts',
+            'src/llm/**/*.test.ts',
             'src/modes/**/*.test.ts',
             'src/app/api/**/*.test.ts',
           ],
