@@ -124,12 +124,22 @@ export interface NotebookDto {
   updatedRound: number;
 }
 
+export interface UsageBreakdownDto {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+}
+
 export interface UsageSummaryDto {
   calls: number;
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
   globalSpendUsd: number;
+  fallbackCalls?: number;
+  byProvider?: Record<string, UsageBreakdownDto>;
+  byTier?: Record<'decision' | 'scramble' | 'narrative', UsageBreakdownDto>;
 }
 
 export interface RouterStatusDto {
@@ -559,7 +569,41 @@ function buildSnapshotFromDb(
   }));
 
   const seasonTotals = repos.usage.getTotalsBySeason(seasonId);
+  const seasonUsageRows = repos.usage.listBySeason(seasonId);
   const globalSpendUsd = repos.usage.getGlobalSpend();
+
+  const byProvider: Record<string, UsageBreakdownDto> = {};
+  const byTier: Record<'decision' | 'scramble' | 'narrative', UsageBreakdownDto> = {
+    decision: { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+    scramble: { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+    narrative: { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
+  };
+  let fallbackCalls = 0;
+
+  for (const row of seasonUsageRows) {
+    if (row.fallback_used) {
+      fallbackCalls += 1;
+    }
+    const provBucket = byProvider[row.provider] ?? {
+      calls: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      costUsd: 0,
+    };
+    provBucket.calls += 1;
+    provBucket.inputTokens += row.input_tokens;
+    provBucket.outputTokens += row.output_tokens;
+    provBucket.costUsd += row.cost_usd;
+    byProvider[row.provider] = provBucket;
+
+    const tierBucket = byTier[row.tier];
+    if (tierBucket) {
+      tierBucket.calls += 1;
+      tierBucket.inputTokens += row.input_tokens;
+      tierBucket.outputTokens += row.output_tokens;
+      tierBucket.costUsd += row.cost_usd;
+    }
+  }
 
   return {
     season: mapSeasonRow(seasonRow),
@@ -575,6 +619,9 @@ function buildSnapshotFromDb(
       outputTokens: seasonTotals.output_tokens,
       costUsd: seasonTotals.cost_usd,
       globalSpendUsd,
+      fallbackCalls,
+      byProvider,
+      byTier,
     },
     routerStatus: {
       providers: getLLMRouter().getCircuitStatus(),

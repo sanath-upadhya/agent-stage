@@ -58,6 +58,7 @@ export interface AppShellProps {
   ledgerFallback?: LedgerFallbackSummary | null;
   alertBanner?: ReactNode;
   finaleBanner?: ReactNode;
+  dialogsSlot?: ReactNode;
 }
 
 interface TabDef {
@@ -271,6 +272,7 @@ export function AppShell({
   ledgerFallback,
   alertBanner,
   finaleBanner,
+  dialogsSlot,
 }: AppShellProps) {
   const idPrefix = useId();
   const [uncontrolledTab, setUncontrolledTab] = useState<StageTabId>('map');
@@ -528,6 +530,8 @@ export function AppShell({
           })}
         </div>
       </nav>
+
+      {dialogsSlot}
     </div>
   );
 }

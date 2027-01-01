@@ -17,6 +17,10 @@ import {
   type VoteFallbackItem,
 } from './AppShell';
 import { CastRow } from './CastRow';
+import { ConfessionalDialog } from './ConfessionalDialog';
+import { LedgerPanel } from './LedgerPanel';
+import { RouterStatusDialog } from './RouterStatusDialog';
+import { VotePanel } from './VotePanel';
 import { WhisperFeed, type WhisperFilter } from './WhisperFeed';
 import {
   SceneStage,
@@ -408,6 +412,11 @@ export function SeasonStageClient({
   const [whisperFilter, setWhisperFilter] = useState<WhisperFilter>('all');
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+  const [isConfessionalOpen, setIsConfessionalOpen] = useState(false);
+  const [confessionalAgentId, setConfessionalAgentId] = useState<string | null>(
+    null,
+  );
+  const [isRouterDialogOpen, setIsRouterDialogOpen] = useState(false);
 
   const mountedRef = useRef(true);
   const inFlightStepRef = useRef(false);
@@ -802,13 +811,31 @@ export function SeasonStageClient({
     [snapshot],
   );
 
-  const handleOpenConfessional = useCallback(() => {
-    setWhisperFilter('cutaway');
-    setActiveTab('whisper');
+  const openConfessionalForAgent = useCallback((agentId?: string | null) => {
+    setConfessionalAgentId(agentId ?? null);
+    setIsConfessionalOpen(true);
   }, []);
 
+  const handleOpenConfessional = useCallback(() => {
+    openConfessionalForAgent(null);
+  }, [openConfessionalForAgent]);
+
   const handleOpenRouterStatus = useCallback(() => {
-    setActiveTab('ledger');
+    setIsRouterDialogOpen(true);
+  }, []);
+
+  const handleBudgetUpdated = useCallback((nextBudgetUsd: number) => {
+    setSnapshot((prev) =>
+      prev
+        ? {
+            ...prev,
+            season: {
+              ...prev.season,
+              budgetUsd: nextBudgetUsd,
+            },
+          }
+        : prev,
+    );
   }, []);
 
   if (isLoading && !snapshot) {
@@ -1004,6 +1031,23 @@ export function SeasonStageClient({
               {snapshot.notebooks[selectedAgent.id]!.summary.nextMove}
             </p>
           ) : null}
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('ledger')}
+              className="rounded-full border border-[var(--accent-amber)]/65 bg-[rgba(229,154,56,0.18)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-amber-bright)] transition-colors hover:bg-[rgba(229,154,56,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber-bright)]"
+            >
+              Inspect Notebook
+            </button>
+            <button
+              type="button"
+              onClick={() => openConfessionalForAgent(selectedAgent.id)}
+              className="rounded-full border border-[var(--accent-ember)]/60 bg-[rgba(201,95,43,0.16)] px-2.5 py-1 text-[11px] font-medium text-[#ffd7be] transition-colors hover:bg-[rgba(201,95,43,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-amber-bright)]"
+            >
+              Confessional Cam
+            </button>
+          </div>
         </aside>
       ) : null}
 
@@ -1046,6 +1090,57 @@ export function SeasonStageClient({
     />
   );
 
+  const votePanelSlot = (
+    <VotePanel
+      events={snapshot.events}
+      agents={snapshot.agents}
+      cards={snapshot.cards}
+      currentRound={snapshot.season.round}
+      currentSlot={snapshot.season.slot}
+      winnerId={snapshot.season.winnerId}
+      onSelectAgent={(agentId) => {
+        setSelectedAgentId(agentId);
+        setActiveTab('ledger');
+      }}
+    />
+  );
+
+  const ledgerPanelSlot = (
+    <LedgerPanel
+      agents={snapshot.agents}
+      notebooks={snapshot.notebooks}
+      trustEdges={snapshot.trustEdges}
+      cards={snapshot.cards}
+      events={snapshot.events}
+      immuneAgentId={snapshot.immuneAgentId}
+      selectedAgentId={selectedAgentId}
+      onSelectAgent={(agentId) => setSelectedAgentId(agentId)}
+      onOpenConfessional={(agentId) => openConfessionalForAgent(agentId)}
+    />
+  );
+
+  const dialogsSlot = (
+    <>
+      <ConfessionalDialog
+        open={isConfessionalOpen}
+        onClose={() => setIsConfessionalOpen(false)}
+        events={snapshot.events}
+        agents={snapshot.agents}
+        initialAgentId={confessionalAgentId}
+      />
+      <RouterStatusDialog
+        open={isRouterDialogOpen}
+        onClose={() => setIsRouterDialogOpen(false)}
+        seasonId={snapshot.season.id}
+        spentUsd={snapshot.season.spentUsd}
+        budgetUsd={snapshot.season.budgetUsd}
+        routerStatus={snapshot.routerStatus}
+        usageSummary={snapshot.usageSummary}
+        onBudgetUpdated={handleBudgetUpdated}
+      />
+    </>
+  );
+
   return (
     <AppShell
       title={activeCartridge?.title ?? 'Outwit Island'}
@@ -1070,10 +1165,13 @@ export function SeasonStageClient({
       onTabChange={setActiveTab}
       mapSlot={mapSlot}
       whisperSlot={whisperSlot}
+      votePanelSlot={votePanelSlot}
+      ledgerPanelSlot={ledgerPanelSlot}
       voteFallback={voteFallback}
       ledgerFallback={ledgerFallback}
       alertBanner={alertBanner}
       finaleBanner={finaleBanner}
+      dialogsSlot={dialogsSlot}
     />
   );
 }
