@@ -68,13 +68,16 @@ Sequential, small, self-contained feature slices. Each slice ends with a clean b
   - Build a clean dark-mode theatrical shell, season creation modal (select Mode A cartridge, provider mode: Auto vs `MockBrain`, seed, budget cap), active/completed season list, and `CostBadge`.
   - **Done when:** Users can create and open a Mode A season from the browser with live cost/status display.
 
-- [ ] **3.2 Playable Stage & 2.5D Backdrop (`src/app/seasons/[id]/page.tsx`)**
-  - Implement `StageBackdrop.tsx` (layered 2.5D SVG/CSS parallax island scene switching lighting between Slot 1 Day, Slot 2 Dusk Camp, and Slot 3 Tribal Firelight), `CastRow.tsx`, `EventFeed.tsx` (with Public/Witnessed/Secret filter pills), `CutawayCard.tsx`, and Step / Auto-Play / Pause controls wired to SSE.
-  - **Done when:** Watching a full Mode A season advance slot-by-slot in the browser feels atmospheric and responsive with zero hydration/console errors.
+- [ ] **3.2 Playable Stage & 4-Tab HUD (`src/app/seasons/[id]/page.tsx`)**
+  - Follow [`docs/DESIGN.md`](./docs/DESIGN.md) (`docs/design/camp-day.jpg` and `tribal-night.jpg`).
+  - Implement swappable `src/components/stage/SceneStage.tsx` and Mode A `IslandStage.tsx` (layered 2.5D backdrop, animated pawns, subtle Canvas 2D fire/water/smoke effects, pan & zoom; no raw Three.js/WebGL).
+  - Implement `AppShell.tsx` with accessible 4-tab navigation (`Map`, `Whisper Chat`, `Tribal Vote`, `Ledger`), dark-glass HUD overlays with amber/ember accents, `WhisperFeed.tsx`, and Step / Auto-Play / Pause controls wired to SSE.
+  - **Done when:** Watching a full Mode A season advance slot-by-slot in the browser matches the design spec, respects `prefers-reduced-motion`, and works cleanly on mobile with zero console errors.
 
-- [ ] **3.3 Inspector Panels (Trust Matrix, Notebooks, Vote Reveal)**
-  - Implement `TrustMatrix.tsx` (compact `-100..+100` heatmap), `NotebookDrawer.tsx` (view any agent's ~250-token notebook + `LeverageCard` inventory), and `VoteReveal.tsx` (sequential ballot flip, idol nullification, tie/revote indicator).
-  - **Done when:** Dramatic irony inspection works seamlessly across rounds and replay.
+- [ ] **3.3 Inspector Tabs & Native `<dialog>` Modals**
+  - Implement `VotePanel.tsx` (Tribal Vote action/reveal panel with parchment ballots, idol nullification, tie/revote indicator) and `LedgerPanel.tsx` (`TrustMatrix.tsx`, `NotebookDrawer.tsx`, `LeverageCard` inventory, game logs).
+  - Implement accessible native `<dialog>` modals (light-dismiss + `Escape`): `ConfessionalDialog.tsx` (Cutaway Cam quote + portrait) and `RouterStatusDialog.tsx` (LLM router spend/provider status & fallback drawer).
+  - **Done when:** Dramatic irony inspection, keyboard tab navigation, and both light-dismiss `<dialog>` modals work seamlessly across rounds and replay.
 
 - [ ] **3.4 Docker Packaging & Cloudflare Access Deploy**
   - Add multi-stage `Dockerfile`, `docker-compose.prod.yml` (`127.0.0.1:3700:3000`, `512m` memory limit, `/opt/agent-stage/data:/data`), and `DEPLOY.md` covering both `cloudflared` Zero Trust Access (recommended) and optional `server-edge/caddy/sites/stage.caddy`.

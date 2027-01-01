@@ -4,6 +4,8 @@
 
 It is sized specifically to run comfortably on a single **1 vCPU / 1–2 GB RAM VPS** alongside existing services managed by [`server-edge`](../server-edge).
 
+For the uniform 2.5D diorama style, dark-glass HUD palette, 4-tab layout, native `<dialog>` modals, and `<SceneStage />` / `<IslandStage />` contract across all modes (`A`–`E`), see **[`docs/DESIGN.md`](./docs/DESIGN.md)** (style references in [`docs/design/`](./docs/design/)).
+
 ---
 
 ## 1. Design Principles
@@ -319,15 +321,19 @@ agent-stage/
 │   │               ├── stream/route.ts # GET /api/seasons/:id/stream (SSE updates)
 │   │               └── replay/route.ts # GET /api/seasons/:id/replay (filtered by zone)
 │   │
-│   ├── components/             # React UI components
-│   │   ├── StageBackdrop.tsx   # 2.5D layered SVG/CSS parallax island backdrop (day/dusk/tribal)
-│   │   ├── CastRow.tsx         # Agent avatars, status, active speaker indicator
-│   │   ├── EventFeed.tsx       # Chronological feed with Public/Witnessed/Secret badges
-│   │   ├── CutawayCard.tsx     # Confessional aside styling
-│   │   ├── TrustMatrix.tsx     # Compact directed trust heatmap
+│   ├── components/             # React UI components (see docs/DESIGN.md)
+│   │   ├── stage/
+│   │   │   ├── SceneStage.tsx  # Generic swappable stage contract (2.5D now, 3D later)
+│   │   │   └── IslandStage.tsx # Mode A 2.5D diorama (backdrop, pawns, Canvas 2D FX, pan/zoom)
+│   │   ├── AppShell.tsx        # Top bar, 4-tab nav (Map, Whisper Chat, Tribal Vote, Ledger)
+│   │   ├── CastRow.tsx         # Agent avatars, status, active speaker/immunity indicator
+│   │   ├── WhisperFeed.tsx     # Public/Witnessed/Secret filterable comms feed
+│   │   ├── VotePanel.tsx       # Tribal Vote action/reveal panel + parchment ballots
+│   │   ├── LedgerPanel.tsx     # Agent notebooks, trust matrix, leverage cards, game logs
+│   │   ├── TrustMatrix.tsx     # Compact directed trust heatmap (-100..+100)
 │   │   ├── NotebookDrawer.tsx  # Inspect any agent's ~250-token notebook + LeverageCards
-│   │   ├── VoteReveal.tsx      # Animated ballot reveal & tie/nullify banner
-│   │   └── CostBadge.tsx       # Live spent_usd / budget_usd + provider breakdown
+│   │   ├── ConfessionalDialog.tsx # Native <dialog> (light-dismiss) Confessional / Cutaway Cam
+│   │   └── RouterStatusDialog.tsx # Native <dialog> (light-dismiss) LLM Router & spend drawer
 │   │
 │   └── cli/
 │       └── run-season.ts       # Headless CLI runner for fast MockBrain / live-LLM runs
