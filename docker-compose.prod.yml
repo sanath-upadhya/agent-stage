@@ -1,0 +1,31 @@
+services:
+  agent-stage:
+    build: .
+    image: agent-stage:latest
+    container_name: agent-stage
+    restart: unless-stopped
+    # Bind strictly to loopback — Docker bypasses ufw on 0.0.0.0 bindings.
+    # Port 3700 is the next free port after server-edge's 3000/3200/3300/3400/3500/3600.
+    ports:
+      - "127.0.0.1:3700:3000"
+    # Created on the VPS from .env.example; never commit real secrets.
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      DATABASE_PATH: /data/agent-stage.db
+      NODE_OPTIONS: --max-old-space-size=384
+    volumes:
+      - /opt/agent-stage/data:/data
+    mem_limit: 512m
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
