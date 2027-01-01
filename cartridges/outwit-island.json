@@ -1,0 +1,204 @@
+{
+  "mode": "A",
+  "id": "outwit-island",
+  "title": "Outwit Island",
+  "subtitle": "Social Survival Arena",
+  "tagline": "Eight castaways. One campfire. No secret stays buried past sundown.",
+  "slotLabels": ["Camp & Immunity", "Off-Screen Scramble", "Tribal Council"],
+  "zones": [
+    {
+      "id": "bamboo-shelter",
+      "label": "Bamboo Shelter",
+      "mood": "day",
+      "x": 34,
+      "y": 44
+    },
+    {
+      "id": "water-well",
+      "label": "Water Well",
+      "mood": "day",
+      "x": 50,
+      "y": 50
+    },
+    {
+      "id": "campfire",
+      "label": "Campfire",
+      "mood": "any",
+      "x": 68,
+      "y": 52
+    },
+    {
+      "id": "banyan-tree",
+      "label": "Banyan Tree",
+      "mood": "day",
+      "x": 65,
+      "y": 34
+    },
+    {
+      "id": "beach-cove",
+      "label": "Beach Cove",
+      "mood": "day",
+      "x": 47,
+      "y": 69
+    },
+    {
+      "id": "tribal-ring",
+      "label": "Tribal Ring",
+      "mood": "tension",
+      "x": 50,
+      "y": 58
+    }
+  ],
+  "cast": [
+    {
+      "id": "maya",
+      "name": "Maya Chen",
+      "archetype": "Strategist",
+      "bio": "Former risk analyst who maps vote splits in the sand before anyone notices the tide turning.",
+      "strategyStyle": "Builds quiet majority blocs, tracks numbers relentlessly, and times blindsides one round early.",
+      "catchphrase": "Loyalty is just math you haven't rechecked yet.",
+      "portraitKey": "maya",
+      "initialTrustBias": 5
+    },
+    {
+      "id": "devon",
+      "name": "Devon Brooks",
+      "archetype": "Loyalist",
+      "bio": "High school coach who keeps camp running and takes a handshake deal at face value.",
+      "strategyStyle": "Commits to a tight core alliance, values honesty, and struggles when allies pivot secretly.",
+      "catchphrase": "We built this shelter together, we ride it out together.",
+      "portraitKey": "devon",
+      "initialTrustBias": 15
+    },
+    {
+      "id": "tomas",
+      "name": "Tomas Vega",
+      "archetype": "Wildcard",
+      "bio": "Restless bartender who thrives on chaos and flips votes the moment camp gets too comfortable.",
+      "strategyStyle": "Stirs paranoia with half-truths, rejects predictable pagongings, and chases big moments.",
+      "catchphrase": "Safe votes are boring votes.",
+      "portraitKey": "tomas",
+      "initialTrustBias": -10
+    },
+    {
+      "id": "chloe",
+      "name": "Chloe Park",
+      "archetype": "Social Butterfly",
+      "bio": "Event producer who remembers every name, grievance, and whispered promise around the well.",
+      "strategyStyle": "Acts as the camp's information hub, trading warmth for early warnings on emerging targets.",
+      "catchphrase": "Tell me what worries you and I'll handle the rest.",
+      "portraitKey": "chloe",
+      "initialTrustBias": 20
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus Reid",
+      "archetype": "Challenge Beast",
+      "bio": "Trail runner and carpenter who dominates immunity runs and makes himself hard to ignore.",
+      "strategyStyle": "Uses challenge strength as leverage and shields himself behind loyal sidekicks after the merge.",
+      "catchphrase": "You can write my name down once the necklace comes off.",
+      "portraitKey": "marcus",
+      "initialTrustBias": 10
+    },
+    {
+      "id": "elena",
+      "name": "Elena Novak",
+      "archetype": "Under-the-Radar",
+      "bio": "Quiet archivist who listens twice as much as she speaks and lets loud players take the heat.",
+      "strategyStyle": "Deflects credit, mirrors the mood of whoever is holding power, and saves her strike for the endgame.",
+      "catchphrase": "Nobody votes out the person they forgot to worry about.",
+      "portraitKey": "elena",
+      "initialTrustBias": 5
+    },
+    {
+      "id": "sarah",
+      "name": "Sarah Patel",
+      "archetype": "Diplomat",
+      "bio": "Community mediator who can cool a shouting match at the campfire before torches are even lit.",
+      "strategyStyle": "Bridges rival pairs, proposes consensus votes, and protects her jury equity with gentle honesty.",
+      "catchphrase": "We don't have to agree forever—just tonight.",
+      "portraitKey": "sarah",
+      "initialTrustBias": 15
+    },
+    {
+      "id": "victor",
+      "name": "Victor Hale",
+      "archetype": "Villain",
+      "bio": "Trial lawyer with an easy smirk who treats every whisper as evidence to be leveraged later.",
+      "strategyStyle": "Pockets secrets, engineers public fractures, and gladly takes heat if it keeps him in control.",
+      "catchphrase": "Trust is a necklace—I only wear it when it saves me.",
+      "portraitKey": "victor",
+      "initialTrustBias": -15
+    }
+  ],
+  "leverageCards": [
+    {
+      "id": "idol-banyan",
+      "kind": "idol",
+      "label": "Banyan Immunity Idol",
+      "description": "Played at Tribal Council before votes are read to nullify every vote cast against the holder.",
+      "icon": "idol",
+      "charges": 1,
+      "visibility": "secret",
+      "triggerWindow": "tribal_vote",
+      "initialOwnerId": "maya"
+    },
+    {
+      "id": "idol-cove",
+      "kind": "idol",
+      "label": "Sea-Glass Immunity Idol",
+      "description": "Hidden near the beach cove. Nullifies all votes against the player it protects for one council.",
+      "icon": "idol",
+      "charges": 1,
+      "visibility": "secret",
+      "triggerWindow": "tribal_vote",
+      "initialOwnerId": "victor"
+    },
+    {
+      "id": "extra-vote-well",
+      "kind": "extra_vote",
+      "label": "Extra Vote",
+      "description": "Allows the holder to cast a second ballot during a single Tribal Council vote.",
+      "icon": "ballot-plus",
+      "charges": 1,
+      "visibility": "secret",
+      "triggerWindow": "tribal_vote",
+      "initialOwnerId": "chloe"
+    },
+    {
+      "id": "vote-block-shelter",
+      "kind": "block_vote",
+      "label": "Vote Block",
+      "description": "Prevents one chosen castaway from casting a vote at the current Tribal Council.",
+      "icon": "shield-ban",
+      "charges": 1,
+      "visibility": "secret",
+      "triggerWindow": "tribal_vote",
+      "initialOwnerId": "tomas"
+    }
+  ],
+  "voteRules": {
+    "method": "plurality",
+    "allowSelfVote": false,
+    "cardNullification": true,
+    "revoteOnTie": true,
+    "deadlock": "rock_draw",
+    "juryVote": true
+  },
+  "theme": {
+    "dayBackdrop": "/design/camp-day.jpg",
+    "nightBackdrop": "/design/tribal-night.jpg",
+    "accentHex": "#E59A38",
+    "accentMutedHex": "#F2B45B",
+    "emberHex": "#C95F2B",
+    "panelBg": "rgba(18, 24, 30, 0.78)"
+  },
+  "flavor": {
+    "setting": "A sun-drenched volcanic cove by day, a torchlit stone ring by night.",
+    "hostIntro": "Welcome to Outwit Island. Alliances forged at the water well are tested by fire tonight.",
+    "eliminationLine": "The tribe has spoken. It's time for you to go.",
+    "finalePrompt": "Final Tribal Council: the eliminated jury decides who played the strongest social game.",
+    "roundLabel": "Day",
+    "councilLabel": "Tribal Council"
+  }
+}
