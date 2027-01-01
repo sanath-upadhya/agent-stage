@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "test:backend": "vitest run --project backend",
+    "test:frontend": "vitest run --project frontend",
+    "test": "vitest run"
+  }
+}
