@@ -1,9 +1,18 @@
 import {
+  createArenaSeason,
   listArenaCartridges,
   loadArenaCartridge,
+  stepArenaSlot,
   toInitialLeverageCards,
-} from './arena/cartridge';
-import type { ModeId, ModePlugin, ScenarioCartridge } from './types';
+  type ArenaState,
+} from './arena';
+import type {
+  ModeId,
+  ModePlugin,
+  ModeRunnerContext,
+  ModeStepSummary,
+  ScenarioCartridge,
+} from './types';
 
 function createPlannedMode(
   id: Exclude<ModeId, 'A'>,
@@ -33,6 +42,23 @@ const arenaModePlugin: ModePlugin = {
   listCartridges: listArenaCartridges,
   loadCartridge: loadArenaCartridge,
   buildInitialCards: toInitialLeverageCards,
+  async stepSlot(
+    ctx: ModeRunnerContext & { state?: ArenaState },
+  ): Promise<ModeStepSummary> {
+    const initialState =
+      ctx.state ??
+      createArenaSeason({
+        seasonId: ctx.seasonId,
+        cartridge: ctx.cartridge,
+        seed: ctx.seed,
+      });
+    const result = await stepArenaSlot(initialState, {
+      router: ctx.router,
+      cartridge: ctx.cartridge,
+      forceMock: ctx.forceMock,
+    });
+    return result.summary;
+  },
 };
 
 /**
