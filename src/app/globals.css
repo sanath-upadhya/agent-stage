@@ -78,3 +78,52 @@ dialog.stage-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+@keyframes stage-pawn-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes stage-speaker-ring {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.16);
+  }
+}
+
+.stage-pawn-bob {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-pawn-bob {
+    animation: stage-pawn-bob 3.4s ease-in-out infinite;
+  }
+
+  .stage-speaker-ring {
+    animation: stage-speaker-ring 2.4s ease-in-out infinite;
+  }
+}
+
+.stage-tab {
+  position: relative;
+}
+
+.stage-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.75rem 0;
+  border-block-end: 3px solid var(--accent-amber);
+  border-radius: 9999px;
+}
+
