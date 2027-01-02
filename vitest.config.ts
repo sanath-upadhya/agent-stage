@@ -23,6 +23,7 @@ export default defineConfig({
             'src/engine/**/*.test.ts',
             'src/llm/**/*.test.ts',
             'src/modes/**/*.test.ts',
+            'src/server/**/*.test.ts',
             'src/app/api/**/*.test.ts',
           ],
         },

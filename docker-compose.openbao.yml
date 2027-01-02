@@ -1,0 +1,28 @@
+# Overlay to load agent-stage LLM API keys from the shared server-edge OpenBao container.
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.openbao.yml up -d --build
+#
+# Matches the external network pattern in server-edge/openbao/docker-compose.yml:
+# - External Docker network `openbao` (created once: `docker network create openbao`)
+# - OpenBao reachable as `http://openbao:8200`
+# - AppRole credentials mounted read-only from /etc/agent-stage/openbao (0700/0600, owned by 1001:1001)
+# - Secrets stay strictly in memory (never written to .env or disk)
+
+services:
+  agent-stage:
+    environment:
+      OPENBAO_ADDR: http://openbao:8200
+      OPENBAO_SECRET_PATH: secret/data/agent-stage
+      OPENBAO_APPROLE_MOUNT: approle
+      OPENBAO_ROLE_ID_FILE: /run/openbao/role-id
+      OPENBAO_SECRET_ID_FILE: /run/openbao/secret-id
+    volumes:
+      - /etc/agent-stage/openbao:/run/openbao:ro
+    networks:
+      - default
+      - openbao
+
+networks:
+  openbao:
+    external: true
+    name: ${OPENBAO_NETWORK:-openbao}
