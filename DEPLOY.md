@@ -47,7 +47,64 @@ cp .env.example .env
 
 ---
 
-## 3. Build & Run
+## 3. Secrets via Shared OpenBao (`server-edge`)
+
+In production, keep LLM API keys in the shared OpenBao container configured in [`server-edge/openbao/`](../server-edge/openbao/) (reachable on the external Docker network `openbao` as `http://openbao:8200`). `scripts/start-with-openbao.mjs` logs in with a dedicated read-only AppRole and injects keys **strictly into memory** before starting Next.js (it waits briefly for `openbao-unseal.timer` on boot, and fails open to `MockBrain` mode if OpenBao is unavailable).
+
+Run once on the VPS (with your OpenBao admin/root token via an SSH tunnel or inside the container):
+
+1. **Create policy & AppRole for `agent-stage` (read-only access to `secret/data/agent-stage`):**
+   ```bash
+   export BAO_ADDR=http://127.0.0.1:8200
+   export BAO_TOKEN='<your-openbao-token>'
+
+   bao policy write agent-stage-read - <<'EOF'
+   path "secret/data/agent-stage" {
+     capabilities = ["read"]
+   }
+   EOF
+
+   bao write auth/approle/role/agent-stage \
+     token_policies="agent-stage-read" \
+     token_ttl=1h \
+     token_max_ttl=4h \
+     secret_id_ttl=0
+   ```
+   *(If `approle` or KV v2 `secret/` isn't enabled yet, run `bao auth enable approle` / `bao secrets enable -path=secret kv-v2` first.)*
+
+2. **Store your LLM API keys in OpenBao:**
+   ```bash
+   bao kv put secret/agent-stage \
+     GEMINI_API_KEY='<gemini-paid-key>' \
+     GEMINI_FREE_API_KEY='<gemini-free-key>' \
+     OPENROUTER_API_KEY='<openrouter-key>' \
+     GROQ_API_KEY='<groq-key>'
+   ```
+   Leave any key out if you don't have it yet; the router automatically skips missing providers.
+
+3. **Save AppRole credentials outside the repo (owned by container UID `1001:1001`):**
+   ```bash
+   sudo install -d -m 700 -o 1001 -g 1001 /etc/agent-stage/openbao
+   bao read -field=role_id auth/approle/role/agent-stage/role-id | sudo tee /etc/agent-stage/openbao/role-id >/dev/null
+   bao write -f -field=secret_id auth/approle/role/agent-stage/secret-id | sudo tee /etc/agent-stage/openbao/secret-id >/dev/null
+   sudo chown 1001:1001 /etc/agent-stage/openbao/role-id /etc/agent-stage/openbao/secret-id
+   sudo chmod 600 /etc/agent-stage/openbao/role-id /etc/agent-stage/openbao/secret-id
+   ```
+
+4. **Keep `.env` free of API keys** (leave the key lines blank — only `DATABASE_PATH` and budget caps stay in `.env`).
+
+---
+
+## 4. Build & Run
+
+With shared OpenBao (recommended):
+
+```bash
+cd /opt/agent-stage
+docker compose -f docker-compose.prod.yml -f docker-compose.openbao.yml up -d --build
+```
+
+Without OpenBao (`.env` / `MockBrain`-only):
 
 ```bash
 cd /opt/agent-stage
@@ -63,7 +120,7 @@ Resource caps configured in `docker-compose.prod.yml`:
 
 ---
 
-## 4. Health & Persistence Verification
+## 5. Health & Persistence Verification
 
 1. **Health endpoint:**
    ```bash
@@ -87,7 +144,7 @@ Resource caps configured in `docker-compose.prod.yml`:
 
 ---
 
-## 5. Public Ingress & Cloudflare Access
+## 6. Public Ingress & Cloudflare Access
 
 ### Option 1 (Recommended): Cloudflare Tunnel (`cloudflared`) + Zero Trust Access
 
@@ -118,7 +175,7 @@ stage.sanathupadhya.com {
 
 ---
 
-## 6. SQLite Backup & Rollback
+## 7. SQLite Backup & Rollback
 
 ### Online Backup (safe while WAL is active)
 

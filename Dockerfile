@@ -46,6 +46,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 # Runtime assets read dynamically outside Next.js bundle tracing
 COPY --from=builder --chown=nextjs:nodejs /app/src/db/schema.sql ./src/db/schema.sql
 COPY --from=builder --chown=nextjs:nodejs /app/cartridges ./cartridges
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/openbao-loader.mjs ./scripts/openbao-loader.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/start-with-openbao.mjs ./scripts/start-with-openbao.mjs
 
 USER nextjs
 
@@ -54,4 +56,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
-CMD ["node", "server.js"]
+CMD ["node", "scripts/start-with-openbao.mjs"]
